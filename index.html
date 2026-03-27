@@ -1,0 +1,1114 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Quiz Bank Generator | Hypothesis Testing</title>
+    <style>
+      :root {
+        --bg: #f4efe6;
+        --bg-panel: rgba(255, 250, 242, 0.88);
+        --card: #fffdf8;
+        --ink: #1e2430;
+        --muted: #596170;
+        --line: rgba(30, 36, 48, 0.12);
+        --accent: #ba4a2f;
+        --accent-deep: #8c311c;
+        --accent-soft: #f4d7c7;
+        --accent-alt: #1d6b73;
+        --good: #215d3a;
+        --shadow: 0 18px 50px rgba(34, 26, 18, 0.12);
+        --radius-xl: 28px;
+        --radius-lg: 20px;
+        --radius-md: 14px;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        min-height: 100vh;
+        font-family: Georgia, "Times New Roman", serif;
+        color: var(--ink);
+        background:
+          radial-gradient(circle at top left, rgba(186, 74, 47, 0.18), transparent 28%),
+          radial-gradient(circle at 85% 18%, rgba(29, 107, 115, 0.2), transparent 24%),
+          linear-gradient(180deg, #efe4d4 0%, #f8f4ed 46%, #efe8dd 100%);
+      }
+
+      body::before {
+        content: "";
+        position: fixed;
+        inset: 0;
+        pointer-events: none;
+        background-image:
+          linear-gradient(rgba(255, 255, 255, 0.18) 1px, transparent 1px),
+          linear-gradient(90deg, rgba(255, 255, 255, 0.15) 1px, transparent 1px);
+        background-size: 32px 32px;
+        mask-image: linear-gradient(180deg, rgba(0, 0, 0, 0.45), transparent 90%);
+      }
+
+      .shell {
+        width: min(1180px, calc(100% - 32px));
+        margin: 24px auto;
+        padding: 28px;
+        border: 1px solid rgba(255, 255, 255, 0.45);
+        border-radius: 32px;
+        background: rgba(255, 248, 239, 0.56);
+        backdrop-filter: blur(18px);
+        box-shadow: var(--shadow);
+      }
+
+      .hero {
+        display: grid;
+        grid-template-columns: 1.2fr 0.8fr;
+        gap: 24px;
+        align-items: stretch;
+      }
+
+      .hero-copy,
+      .hero-stats,
+      .controls,
+      .output {
+        background: var(--bg-panel);
+        border: 1px solid rgba(255, 255, 255, 0.75);
+        border-radius: var(--radius-xl);
+        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.5);
+      }
+
+      .hero-copy {
+        padding: 32px;
+      }
+
+      .eyebrow {
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        padding: 8px 14px;
+        border-radius: 999px;
+        background: rgba(186, 74, 47, 0.1);
+        color: var(--accent-deep);
+        font-size: 0.82rem;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+      }
+
+      h1 {
+        margin: 18px 0 12px;
+        font-size: clamp(2.5rem, 4vw, 4.5rem);
+        line-height: 0.94;
+        letter-spacing: -0.04em;
+      }
+
+      .hero-copy p {
+        max-width: 62ch;
+        margin: 0 0 22px;
+        font-size: 1.06rem;
+        line-height: 1.65;
+        color: var(--muted);
+      }
+
+      .hero-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+        margin-bottom: 22px;
+      }
+
+      .button,
+      button {
+        appearance: none;
+        border: 0;
+        border-radius: 999px;
+        padding: 13px 18px;
+        font: inherit;
+        font-size: 0.98rem;
+        cursor: pointer;
+        transition: transform 180ms ease, box-shadow 180ms ease, background 180ms ease;
+      }
+
+      .button:hover,
+      button:hover {
+        transform: translateY(-1px);
+      }
+
+      .button.primary,
+      button.primary {
+        background: linear-gradient(135deg, var(--accent), #d56f44);
+        color: #fff8f2;
+        box-shadow: 0 10px 22px rgba(186, 74, 47, 0.24);
+      }
+
+      .button.secondary,
+      button.secondary {
+        background: rgba(255, 255, 255, 0.7);
+        color: var(--ink);
+        border: 1px solid rgba(30, 36, 48, 0.08);
+      }
+
+      .topic-pills {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+      }
+
+      .pill {
+        padding: 9px 12px;
+        border-radius: 999px;
+        background: rgba(29, 107, 115, 0.09);
+        color: var(--accent-alt);
+        font-size: 0.94rem;
+      }
+
+      .hero-stats {
+        padding: 22px;
+        display: grid;
+        gap: 16px;
+      }
+
+      .stat-card {
+        padding: 18px;
+        border-radius: var(--radius-lg);
+        background: linear-gradient(180deg, rgba(255, 255, 255, 0.88), rgba(255, 250, 245, 0.68));
+        border: 1px solid rgba(30, 36, 48, 0.08);
+      }
+
+      .stat-card strong {
+        display: block;
+        margin-top: 8px;
+        font-size: 2rem;
+        line-height: 1;
+      }
+
+      .layout {
+        display: grid;
+        grid-template-columns: minmax(320px, 380px) 1fr;
+        gap: 24px;
+        margin-top: 24px;
+      }
+
+      .controls {
+        padding: 24px;
+      }
+
+      .panel-title {
+        margin: 0 0 8px;
+        font-size: 1.45rem;
+      }
+
+      .panel-copy {
+        margin: 0 0 20px;
+        color: var(--muted);
+        line-height: 1.6;
+      }
+
+      .field {
+        margin-bottom: 18px;
+      }
+
+      .field label,
+      .field legend {
+        display: block;
+        margin-bottom: 10px;
+        font-weight: 600;
+        font-size: 0.97rem;
+      }
+
+      .range-row,
+      .select-row {
+        display: flex;
+        gap: 10px;
+        align-items: center;
+      }
+
+      input[type="range"] {
+        width: 100%;
+        accent-color: var(--accent);
+      }
+
+      select {
+        width: 100%;
+        padding: 12px 14px;
+        border-radius: 14px;
+        border: 1px solid rgba(30, 36, 48, 0.12);
+        background: rgba(255, 255, 255, 0.8);
+        font: inherit;
+        color: var(--ink);
+      }
+
+      .range-value {
+        min-width: 52px;
+        text-align: center;
+        padding: 10px 12px;
+        border-radius: 14px;
+        background: var(--card);
+        border: 1px solid var(--line);
+      }
+
+      fieldset {
+        margin: 0 0 18px;
+        padding: 0;
+        border: 0;
+      }
+
+      .checkbox-grid {
+        display: grid;
+        gap: 10px;
+      }
+
+      .check {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 12px 14px;
+        border-radius: 16px;
+        background: rgba(255, 255, 255, 0.76);
+        border: 1px solid rgba(30, 36, 48, 0.08);
+      }
+
+      .check input {
+        width: 18px;
+        height: 18px;
+        accent-color: var(--accent);
+      }
+
+      .controls-footer {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        margin-top: 22px;
+      }
+
+      .output {
+        overflow: hidden;
+      }
+
+      .output-topbar {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 12px;
+        padding: 24px 24px 0;
+      }
+
+      .output-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+      }
+
+      .meta {
+        padding: 18px 24px;
+        color: var(--muted);
+        font-size: 0.95rem;
+        border-bottom: 1px solid var(--line);
+      }
+
+      .quiz-wrap {
+        padding: 24px;
+      }
+
+      .quiz-sheet {
+        background: linear-gradient(180deg, rgba(255, 255, 255, 0.96), rgba(255, 252, 248, 0.92));
+        border: 1px solid rgba(30, 36, 48, 0.08);
+        border-radius: 24px;
+        padding: 24px;
+      }
+
+      .sheet-head {
+        display: flex;
+        justify-content: space-between;
+        gap: 18px;
+        flex-wrap: wrap;
+        margin-bottom: 18px;
+      }
+
+      .sheet-head h3 {
+        margin: 0 0 8px;
+        font-size: 1.7rem;
+      }
+
+      .sheet-head p {
+        margin: 0;
+        color: var(--muted);
+      }
+
+      .tag-row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+      }
+
+      .sheet-tag {
+        padding: 8px 11px;
+        border-radius: 999px;
+        background: var(--accent-soft);
+        color: var(--accent-deep);
+        font-size: 0.9rem;
+      }
+
+      .question-list {
+        display: grid;
+        gap: 16px;
+      }
+
+      .question-card {
+        padding: 18px 18px 16px;
+        border-radius: 18px;
+        background: #fffdfa;
+        border: 1px solid rgba(30, 36, 48, 0.08);
+      }
+
+      .question-card header {
+        display: flex;
+        justify-content: space-between;
+        gap: 12px;
+        align-items: flex-start;
+        margin-bottom: 10px;
+      }
+
+      .question-card h4 {
+        margin: 0;
+        font-size: 1.05rem;
+      }
+
+      .chip {
+        white-space: nowrap;
+        padding: 6px 10px;
+        border-radius: 999px;
+        background: rgba(29, 107, 115, 0.08);
+        color: var(--accent-alt);
+        font-size: 0.84rem;
+      }
+
+      .question-card p {
+        margin: 0 0 12px;
+        line-height: 1.65;
+      }
+
+      .choices {
+        margin: 0;
+        padding-left: 18px;
+        color: var(--muted);
+      }
+
+      .answer-key {
+        margin-top: 24px;
+        padding-top: 20px;
+        border-top: 1px dashed rgba(30, 36, 48, 0.18);
+      }
+
+      .answer-key h4 {
+        margin: 0 0 12px;
+        font-size: 1.15rem;
+      }
+
+      .answer-grid {
+        display: grid;
+        gap: 10px;
+      }
+
+      .answer {
+        padding: 12px 14px;
+        border-radius: 14px;
+        background: rgba(33, 93, 58, 0.06);
+        border: 1px solid rgba(33, 93, 58, 0.12);
+      }
+
+      .answer strong {
+        color: var(--good);
+      }
+
+      .empty {
+        display: grid;
+        place-items: center;
+        min-height: 520px;
+        padding: 32px;
+        text-align: center;
+      }
+
+      .empty-card {
+        max-width: 520px;
+      }
+
+      .empty-card h3 {
+        margin: 14px 0 10px;
+        font-size: 1.8rem;
+      }
+
+      .empty-card p {
+        margin: 0;
+        color: var(--muted);
+        line-height: 1.65;
+      }
+
+      .fade-in {
+        animation: rise 420ms ease;
+      }
+
+      @keyframes rise {
+        from {
+          opacity: 0;
+          transform: translateY(10px);
+        }
+
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      @media (max-width: 960px) {
+        .hero,
+        .layout {
+          grid-template-columns: 1fr;
+        }
+
+        .shell {
+          width: min(100% - 20px, 1180px);
+          margin: 10px auto;
+          padding: 16px;
+          border-radius: 24px;
+        }
+      }
+
+      @media print {
+        body {
+          background: white;
+        }
+
+        body::before,
+        .controls,
+        .hero,
+        .output-actions {
+          display: none !important;
+        }
+
+        .shell,
+        .output,
+        .quiz-sheet {
+          box-shadow: none;
+          background: white;
+          border: 0;
+          padding: 0;
+          margin: 0;
+          width: 100%;
+        }
+
+        .output-topbar,
+        .meta,
+        .quiz-wrap {
+          padding: 0;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main class="shell">
+      <section class="hero">
+        <article class="hero-copy">
+          <span class="eyebrow">Hypothesis Testing Studio</span>
+          <h1>Generate a fresh quiz bank before the quiz generates stress.</h1>
+          <p>
+            Build randomized practice sets on T-tests, Z-statistics, T-statistics, p-values,
+            significance levels, critical regions, and NHST. Mix conceptual prompts with
+            short calculations and instant answer keys so revision feels structured instead
+            of repetitive.
+          </p>
+          <div class="hero-actions">
+            <button class="primary" id="heroGenerate" type="button">Generate Quiz Bank</button>
+            <button class="secondary" id="heroPrint" type="button">Print This Set</button>
+          </div>
+          <div class="topic-pills">
+            <span class="pill">T-test</span>
+            <span class="pill">Z-statistic</span>
+            <span class="pill">T-statistic</span>
+            <span class="pill">p-values</span>
+            <span class="pill">alpha</span>
+            <span class="pill">critical region</span>
+            <span class="pill">NHST</span>
+          </div>
+        </article>
+        <aside class="hero-stats">
+          <div class="stat-card">
+            <span>Question styles</span>
+            <strong>4</strong>
+            <span>Definitions, interpretation, selection, and calculations.</span>
+          </div>
+          <div class="stat-card">
+            <span>Built for</span>
+            <strong>Quick Revision</strong>
+            <span>Randomized banks with controlled difficulty and topic coverage.</span>
+          </div>
+          <div class="stat-card">
+            <span>Output</span>
+            <strong>Quiz + Key</strong>
+            <span>Shareable on screen, printable on paper, ready in one click.</span>
+          </div>
+        </aside>
+      </section>
+
+      <section class="layout">
+        <aside class="controls">
+          <h2 class="panel-title">Customize Your Bank</h2>
+          <p class="panel-copy">
+            Choose the size and flavor of your quiz bank. The generator keeps questions
+            varied while staying centered on core NHST exam themes.
+          </p>
+
+          <div class="field">
+            <label for="questionCount">Number of questions</label>
+            <div class="range-row">
+              <input id="questionCount" type="range" min="5" max="20" step="1" value="10" />
+              <span class="range-value" id="questionCountValue">10</span>
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="difficulty">Difficulty profile</label>
+            <div class="select-row">
+              <select id="difficulty">
+                <option value="mixed">Mixed</option>
+                <option value="foundation">Foundation</option>
+                <option value="applied">Applied</option>
+                <option value="exam">Exam style</option>
+              </select>
+            </div>
+          </div>
+
+          <fieldset>
+            <legend>Question formats</legend>
+            <div class="checkbox-grid" id="formatOptions">
+              <label class="check"><input type="checkbox" value="concept" checked /> Concept checks</label>
+              <label class="check"><input type="checkbox" value="scenario" checked /> Scenario interpretation</label>
+              <label class="check"><input type="checkbox" value="calculation" checked /> Calculation prompts</label>
+              <label class="check"><input type="checkbox" value="comparison" checked /> Compare and choose</label>
+            </div>
+          </fieldset>
+
+          <fieldset>
+            <legend>Topics to include</legend>
+            <div class="checkbox-grid" id="topicOptions"></div>
+          </fieldset>
+
+          <div class="controls-footer">
+            <button class="primary" id="generateBtn" type="button">Generate New Bank</button>
+            <button class="secondary" id="selectAllTopics" type="button">Select All</button>
+          </div>
+        </aside>
+
+        <section class="output">
+          <div class="output-topbar">
+            <div>
+              <h2 class="panel-title">Generated Quiz Bank</h2>
+              <p class="panel-copy">A fresh set appears here every time you generate.</p>
+            </div>
+            <div class="output-actions">
+              <button class="secondary" id="copyBtn" type="button">Copy as Text</button>
+              <button class="secondary" id="printBtn" type="button">Print</button>
+            </div>
+          </div>
+          <div class="meta" id="metaText">Waiting for your first randomized bank.</div>
+          <div class="quiz-wrap" id="quizContainer">
+            <div class="empty">
+              <div class="empty-card">
+                <span class="eyebrow">Ready When You Are</span>
+                <h3>Set your preferences and create a practice bank.</h3>
+                <p>
+                  The generator will assemble mixed questions across core statistical
+                  decision-making topics and include concise explanations in the answer key.
+                </p>
+              </div>
+            </div>
+          </div>
+        </section>
+      </section>
+    </main>
+
+    <script>
+      const topics = [
+        { id: "ttest", label: "T-test" },
+        { id: "zstat", label: "Z-statistic" },
+        { id: "tstat", label: "T-statistic" },
+        { id: "pvalue", label: "P-values" },
+        { id: "alpha", label: "Significance level" },
+        { id: "critical", label: "Critical region" },
+        { id: "nhst", label: "NHST" },
+      ];
+
+      const topicFacts = {
+        ttest: {
+          concept: [
+            {
+              prompt: "What is the main purpose of a one-sample t-test in classical inference?",
+              answer: "It tests whether a sample mean differs significantly from a hypothesized population mean when population sigma is unknown.",
+            },
+            {
+              prompt: "Why is the t-test often preferred over the z-test in small samples?",
+              answer: "Because the t distribution accounts for additional uncertainty from estimating the population standard deviation with the sample standard deviation.",
+            },
+          ],
+          scenario: [
+            {
+              prompt: "A psychology class wants to know whether average reaction time differs from 320 ms using a sample of 14 students and only sample SD is available. Which test is most appropriate?",
+              answer: "A one-sample t-test, because the sample is small and population sigma is unknown.",
+            },
+            {
+              prompt: "Two independent sections take different study plans, and the instructor compares their mean quiz scores with unknown population variances. Which family of test is appropriate?",
+              answer: "An independent-samples t-test.",
+            },
+          ],
+          calculation: [
+            {
+              prompt: "A sample has mean 52, hypothesized mean 50, sample SD 4, and n = 16. Compute the t-statistic.",
+              answer: "t = (52 - 50) / (4 / sqrt(16)) = 2 / 1 = 2.00",
+            },
+            {
+              prompt: "A sample mean is 41, hypothesized mean 39, sample SD 5, and n = 25. Compute the t-statistic.",
+              answer: "t = (41 - 39) / (5 / sqrt(25)) = 2 / 1 = 2.00",
+            },
+          ],
+          comparison: [
+            {
+              prompt: "Choose the better statement: A t-test is used when population sigma is known, or when population sigma is estimated from the sample?",
+              answer: "A t-test is used when population sigma is estimated from the sample.",
+            },
+          ],
+        },
+        zstat: {
+          concept: [
+            {
+              prompt: "What does a z-statistic represent in standardized form?",
+              answer: "It shows how many standard errors the observed estimate lies from the hypothesized value under the null.",
+            },
+            {
+              prompt: "When is a z-statistic commonly used for hypothesis testing?",
+              answer: "When population variance is known or sample size is large enough for normal approximation, depending on the setting taught.",
+            },
+          ],
+          scenario: [
+            {
+              prompt: "An exam board knows the population standard deviation of scores and wants to test whether a new class mean differs from the standard. What test statistic is natural here?",
+              answer: "A z-statistic.",
+            },
+          ],
+          calculation: [
+            {
+              prompt: "A sample mean is 103, hypothesized mean 100, sigma = 12, and n = 36. Find the z-statistic.",
+              answer: "z = (103 - 100) / (12 / sqrt(36)) = 3 / 2 = 1.50",
+            },
+            {
+              prompt: "A sample proportion is 0.58, hypothesized proportion 0.50, and standard error under H0 is 0.04. Find the z-statistic.",
+              answer: "z = (0.58 - 0.50) / 0.04 = 2.00",
+            },
+          ],
+          comparison: [
+            {
+              prompt: "Which is typically tied to the standard normal distribution: the z-statistic or the t-statistic?",
+              answer: "The z-statistic.",
+            },
+          ],
+        },
+        tstat: {
+          concept: [
+            {
+              prompt: "How does the t-statistic differ from the z-statistic in construction?",
+              answer: "The t-statistic replaces the known population standard deviation with the sample standard deviation, which introduces extra uncertainty.",
+            },
+            {
+              prompt: "What happens to the t distribution as sample size increases?",
+              answer: "It approaches the standard normal distribution.",
+            },
+          ],
+          scenario: [
+            {
+              prompt: "A student reports a t-statistic of 3.1 with 11 degrees of freedom. What additional reference is needed before making a decision?",
+              answer: "The critical t value or p-value for the chosen significance level and tail structure.",
+            },
+          ],
+          calculation: [
+            {
+              prompt: "For x-bar = 18, mu0 = 20, s = 4, n = 16, compute the t-statistic.",
+              answer: "t = (18 - 20) / (4 / sqrt(16)) = -2 / 1 = -2.00",
+            },
+            {
+              prompt: "For x-bar = 77, mu0 = 75, s = 6, n = 9, compute the t-statistic.",
+              answer: "t = (77 - 75) / (6 / sqrt(9)) = 2 / 2 = 1.00",
+            },
+          ],
+          comparison: [
+            {
+              prompt: "Which test statistic is more likely to have heavier tails for finite samples: t or z?",
+              answer: "The t-statistic.",
+            },
+          ],
+        },
+        pvalue: {
+          concept: [
+            {
+              prompt: "What does a p-value measure in NHST?",
+              answer: "It measures how extreme the observed data would be, or more extreme, assuming the null hypothesis is true.",
+            },
+            {
+              prompt: "Does a p-value tell you the probability that the null hypothesis is true?",
+              answer: "No. It is a probability about the data under the null model, not a direct probability of the null being true.",
+            },
+          ],
+          scenario: [
+            {
+              prompt: "A report shows p = 0.03 and alpha = 0.05. What is the standard decision?",
+              answer: "Reject the null hypothesis because the p-value is below the significance level.",
+            },
+            {
+              prompt: "A result has p = 0.11 in a two-tailed test. How should that be interpreted at alpha = 0.05?",
+              answer: "It is not statistically significant at the 5% level, so fail to reject the null.",
+            },
+          ],
+          calculation: [
+            {
+              prompt: "If a two-tailed z-test gives z = 2.58, should you expect a p-value below 0.05?",
+              answer: "Yes. A two-tailed z of 2.58 corresponds to a p-value around 0.01, which is below 0.05.",
+            },
+          ],
+          comparison: [
+            {
+              prompt: "Which indicates stronger evidence against H0: p = 0.02 or p = 0.20?",
+              answer: "p = 0.02 indicates stronger evidence against H0.",
+            },
+          ],
+        },
+        alpha: {
+          concept: [
+            {
+              prompt: "What is the significance level alpha in NHST?",
+              answer: "It is the threshold probability of a Type I error the researcher is willing to tolerate when deciding whether to reject the null.",
+            },
+            {
+              prompt: "What does choosing alpha = 0.01 instead of 0.05 generally do?",
+              answer: "It makes rejection harder and lowers the chance of a Type I error.",
+            },
+          ],
+          scenario: [
+            {
+              prompt: "A teacher says the class will only reject H0 for very strong evidence and sets alpha at 0.01. What does that imply?",
+              answer: "The decision rule is more conservative than alpha = 0.05.",
+            },
+          ],
+          calculation: [
+            {
+              prompt: "If alpha = 0.05 in a two-tailed test, how much area lies in each tail of the rejection region?",
+              answer: "0.025 in each tail.",
+            },
+            {
+              prompt: "If alpha = 0.10 for a right-tailed test, what proportion of the null distribution is in the critical region?",
+              answer: "10%, or 0.10, in the right tail.",
+            },
+          ],
+          comparison: [
+            {
+              prompt: "Which alpha setting is stricter: 0.01 or 0.10?",
+              answer: "0.01 is stricter.",
+            },
+          ],
+        },
+        critical: {
+          concept: [
+            {
+              prompt: "What is the critical region in a hypothesis test?",
+              answer: "It is the set of test statistic values that lead to rejection of the null hypothesis at the chosen alpha level.",
+            },
+            {
+              prompt: "Why does the location of the critical region depend on whether the test is one-tailed or two-tailed?",
+              answer: "Because the rejection area is allocated to one tail or split across both tails depending on the alternative hypothesis.",
+            },
+          ],
+          scenario: [
+            {
+              prompt: "In a left-tailed test, where is the critical region placed?",
+              answer: "In the left tail of the sampling distribution.",
+            },
+            {
+              prompt: "A two-tailed z-test at alpha = 0.05 is being used. What kind of outcomes fall into the critical region?",
+              answer: "Very large positive z values and very large negative z values beyond the two critical cutoffs.",
+            },
+          ],
+          calculation: [
+            {
+              prompt: "For a two-tailed z-test at alpha = 0.05, what are the approximate critical z values?",
+              answer: "Approximately -1.96 and +1.96.",
+            },
+            {
+              prompt: "For a right-tailed z-test at alpha = 0.05, what is the approximate critical z value?",
+              answer: "Approximately +1.645.",
+            },
+          ],
+          comparison: [
+            {
+              prompt: "Which result falls in the rejection region for a two-tailed z-test at alpha = 0.05: z = 1.20 or z = 2.30?",
+              answer: "z = 2.30 falls in the rejection region.",
+            },
+          ],
+        },
+        nhst: {
+          concept: [
+            {
+              prompt: "What are the usual two hypotheses in NHST?",
+              answer: "The null hypothesis H0 and the alternative hypothesis H1 or Ha.",
+            },
+            {
+              prompt: "What does 'fail to reject H0' mean?",
+              answer: "It means the sample evidence is not strong enough to rule against the null at the chosen significance level.",
+            },
+          ],
+          scenario: [
+            {
+              prompt: "A student says 'non-significant means H0 is proven true.' Is that correct?",
+              answer: "No. Non-significant results mean there is insufficient evidence against H0, not proof that H0 is true.",
+            },
+            {
+              prompt: "A null hypothesis states that a method does not change the average score. What kind of claim is this?",
+              answer: "A no-effect or no-difference claim, which is typical for H0.",
+            },
+          ],
+          calculation: [
+            {
+              prompt: "List the usual decision steps in NHST in the correct order.",
+              answer: "State H0 and H1, choose alpha, compute the test statistic, obtain p-value or compare with critical value, then make the reject or fail-to-reject decision.",
+            },
+          ],
+          comparison: [
+            {
+              prompt: "Which is a decision rule in NHST: reject H0 when p <= alpha, or reject H0 when p > alpha?",
+              answer: "Reject H0 when p <= alpha.",
+            },
+          ],
+        },
+      };
+
+      const questionCount = document.getElementById("questionCount");
+      const questionCountValue = document.getElementById("questionCountValue");
+      const difficulty = document.getElementById("difficulty");
+      const topicOptions = document.getElementById("topicOptions");
+      const formatOptions = document.getElementById("formatOptions");
+      const quizContainer = document.getElementById("quizContainer");
+      const metaText = document.getElementById("metaText");
+
+      const renderTopicOptions = () => {
+        topicOptions.innerHTML = topics
+          .map(
+            (topic) => `
+              <label class="check">
+                <input type="checkbox" value="${topic.id}" checked />
+                ${topic.label}
+              </label>
+            `
+          )
+          .join("");
+      };
+
+      const shuffle = (items) => {
+        const copy = [...items];
+        for (let i = copy.length - 1; i > 0; i -= 1) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [copy[i], copy[j]] = [copy[j], copy[i]];
+        }
+        return copy;
+      };
+
+      const sample = (items) => items[Math.floor(Math.random() * items.length)];
+
+      const selectedValues = (container) =>
+        [...container.querySelectorAll('input[type="checkbox"]:checked')].map((input) => input.value);
+
+      const chooseFormats = () => {
+        const chosen = selectedValues(formatOptions);
+        return chosen.length ? chosen : ["concept"];
+      };
+
+      const chooseTopics = () => {
+        const chosen = selectedValues(topicOptions);
+        return chosen.length ? chosen : ["nhst"];
+      };
+
+      const difficultyLabel = (value) => {
+        switch (value) {
+          case "foundation":
+            return "Foundation";
+          case "applied":
+            return "Applied";
+          case "exam":
+            return "Exam style";
+          default:
+            return "Mixed";
+        }
+      };
+
+      const topicLabel = (id) => topics.find((topic) => topic.id === id)?.label || id;
+
+      const decoratePrompt = (basePrompt, level, format) => {
+        if (level === "foundation" && format === "concept") {
+          return `${basePrompt} Answer in one or two sentences.`;
+        }
+
+        if (level === "applied" && format === "scenario") {
+          return `${basePrompt} Explain the reasoning behind your choice.`;
+        }
+
+        if (level === "exam" && (format === "calculation" || format === "comparison")) {
+          return `${basePrompt} Show the exam-style decision you would report.`;
+        }
+
+        return basePrompt;
+      };
+
+      const buildQuestion = (topicId, format, level, number) => {
+        const bank = topicFacts[topicId][format];
+        const picked = sample(bank);
+        return {
+          number,
+          topic: topicLabel(topicId),
+          format,
+          prompt: decoratePrompt(picked.prompt, level, format),
+          answer: picked.answer,
+        };
+      };
+
+      const generateQuizBank = () => {
+        const count = Number(questionCount.value);
+        const chosenTopics = chooseTopics();
+        const chosenFormats = chooseFormats();
+        const questions = [];
+
+        for (let i = 0; i < count; i += 1) {
+          const topicId = chosenTopics[i % chosenTopics.length];
+          const format = chosenFormats[i % chosenFormats.length];
+          questions.push(buildQuestion(topicId, format, difficulty.value, i + 1));
+        }
+
+        return shuffle(questions).map((question, index) => ({ ...question, number: index + 1 }));
+      };
+
+      const formatName = (value) => {
+        switch (value) {
+          case "concept":
+            return "Concept";
+          case "scenario":
+            return "Scenario";
+          case "calculation":
+            return "Calculation";
+          case "comparison":
+            return "Compare";
+          default:
+            return value;
+        }
+      };
+
+      const renderQuizBank = (questions) => {
+        const chosenTopics = chooseTopics().map(topicLabel);
+        const chosenFormats = chooseFormats().map(formatName);
+        const stamp = new Date().toLocaleString("en-IN", {
+          dateStyle: "medium",
+          timeStyle: "short",
+        });
+
+        metaText.textContent = `${questions.length} questions | ${difficultyLabel(difficulty.value)} | Topics: ${chosenTopics.join(", ")} | Generated ${stamp}`;
+
+        quizContainer.innerHTML = `
+          <div class="quiz-sheet fade-in">
+            <div class="sheet-head">
+              <div>
+                <h3>Quiz Bank: Hypothesis Testing Practice</h3>
+                <p>Use the questions first, then check the answer key at the bottom.</p>
+              </div>
+              <div class="tag-row">
+                ${chosenFormats.map((format) => `<span class="sheet-tag">${format}</span>`).join("")}
+              </div>
+            </div>
+
+            <div class="question-list">
+              ${questions
+                .map(
+                  (question) => `
+                    <article class="question-card">
+                      <header>
+                        <h4>Q${question.number}. ${question.prompt}</h4>
+                        <span class="chip">${question.topic}</span>
+                      </header>
+                    </article>
+                  `
+                )
+                .join("")}
+            </div>
+
+            <section class="answer-key">
+              <h4>Answer Key</h4>
+              <div class="answer-grid">
+                ${questions
+                  .map(
+                    (question) => `
+                      <div class="answer">
+                        <strong>Q${question.number}:</strong> ${question.answer}
+                      </div>
+                    `
+                  )
+                  .join("")}
+              </div>
+            </section>
+          </div>
+        `;
+      };
+
+      const quizAsText = () => {
+        const questions = [...quizContainer.querySelectorAll(".question-card h4")].map((node) => node.textContent);
+        const answers = [...quizContainer.querySelectorAll(".answer")].map((node) => node.textContent);
+        return [
+          "Hypothesis Testing Quiz Bank",
+          metaText.textContent,
+          "",
+          ...questions,
+          "",
+          "Answer Key",
+          ...answers,
+        ].join("\n");
+      };
+
+      const generateAndRender = () => {
+        const questions = generateQuizBank();
+        renderQuizBank(questions);
+      };
+
+      questionCount.addEventListener("input", () => {
+        questionCountValue.textContent = questionCount.value;
+      });
+
+      document.getElementById("generateBtn").addEventListener("click", generateAndRender);
+      document.getElementById("heroGenerate").addEventListener("click", generateAndRender);
+      document.getElementById("printBtn").addEventListener("click", () => window.print());
+      document.getElementById("heroPrint").addEventListener("click", () => window.print());
+      document.getElementById("selectAllTopics").addEventListener("click", () => {
+        topicOptions.querySelectorAll('input[type="checkbox"]').forEach((input) => {
+          input.checked = true;
+        });
+      });
+
+      document.getElementById("copyBtn").addEventListener("click", async () => {
+        const hasQuiz = quizContainer.querySelector(".quiz-sheet");
+        if (!hasQuiz) {
+          generateAndRender();
+        }
+
+        try {
+          await navigator.clipboard.writeText(quizAsText());
+          metaText.textContent = `${metaText.textContent} | Copied to clipboard`;
+        } catch (error) {
+          metaText.textContent = "Clipboard access was blocked. You can still print the quiz bank.";
+        }
+      });
+
+      renderTopicOptions();
+      generateAndRender();
+    </script>
+  </body>
+</html>
